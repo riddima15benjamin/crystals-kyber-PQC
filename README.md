@@ -113,30 +113,6 @@ The gateway generates fresh key material per request, which gives the design con
 11. Backend processes the request and returns a JSON response.
 12. Gateway records structured metadata and returns the backend response to the client.
 
-## Features
-
-- Post-Quantum Key Exchange using ML-KEM (CRYSTALS-Kyber) through Open Quantum Safe
-- AES-256-GCM authenticated encryption for request payload protection inside the gateway flow
-- HKDF-SHA256 session key derivation from KEM shared secrets
-- Transparent API proxying from gateway to backend
-- Fallback-safe development mode when `oqs-python` is unavailable
-- Structured JSON logging with bounded in-memory retention
-- `GET /logs` endpoint for recent gateway activity
-- Developer UI dashboard with request editor, pipeline state, metadata, logs, and response view
-- CORS-enabled gateway for local frontend development
-
-## Tech Stack
-
-- Python
-- FastAPI
-- Uvicorn
-- httpx
-- cryptography
-- oqs-python
-- Open Quantum Safe / liboqs
-- Vanilla JavaScript
-- HTML and CSS
-
 ## Project Structure
 
 ```text
@@ -249,78 +225,10 @@ Recent gateway logs can be queried with:
 ```bash
 curl http://localhost:8000/logs
 ```
-
-## Demo Notes
-
-The gateway reports whether it is using real or simulated PQC:
-
-- `REAL (Kyber ML-KEM)` means `oqs-python` and the liboqs backend are available.
-- `SIMULATED` means the gateway is using the fallback KEM path.
-
-The selected KEM algorithm is returned in response metadata as `kem_algorithm`.
-
-Expected real-mode values include:
-
-- `ML-KEM-512`
-- `Kyber512`
-
-Fallback mode returns:
-
-- `SIMULATED-KEM`
-
-To verify ML-KEM is active, run the gateway and inspect:
-
-- gateway startup logs
-- `/proxy` response metadata
-- `/logs` structured log entries
-- frontend metadata panel
-
-## Limitations
-
-This project is a gateway-level prototype, not a production cryptographic transport.
-
-Important limitations:
-
-- It is not end-to-end encryption between browser and backend.
-- The gateway terminates the encrypted payload and forwards plaintext JSON to the backend.
-- It does not replace TLS.
-- It does not implement certificate authentication, identity binding, replay protection, or authorization.
-- The simulated KEM fallback does not provide post-quantum security.
-- The in-memory log store is process-local and not suitable for distributed deployment.
-- The request encryption flow is local to the gateway process and is intended for architecture demonstration, observability, and experimentation.
-
-In a production system, this design would need to be integrated with a formally specified transport protocol, authenticated service identity, operational key management, persistent observability, and TLS or post-quantum TLS.
-
-## Future Improvements
-
-- Implement full client-to-gateway PQC key establishment instead of local gateway simulation.
-- Integrate post-quantum or hybrid TLS once supported by the target runtime and deployment platform.
-- Add hybrid key establishment combining classical ECDHE with ML-KEM.
-- Add authenticated client identity and request signing.
-- Add replay protection and request freshness checks.
-- Add persistent structured logging through OpenTelemetry or a log aggregation system.
-- Add performance benchmarking for ML-KEM, HKDF, AES-256-GCM, and gateway latency.
-- Add integration tests for real and fallback PQC paths.
-- Add deployment profiles for containerized local and cloud environments.
-
-## Why This Project Matters
-
-Post-Quantum Cryptography adoption is an engineering migration problem as much as it is a cryptographic one. Existing API systems depend heavily on classical public-key cryptography, especially RSA and elliptic-curve schemes, which are vulnerable to future cryptographically relevant quantum computers.
-
-Real systems will need transition architectures that allow teams to introduce PQC incrementally, observe behavior, measure performance, and understand operational tradeoffs before replacing transport and identity layers. A gateway is a practical place to study those concerns because it sits at a natural boundary between clients and backend services.
-
-This project demonstrates:
-
-- how ML-KEM can be introduced into an API request path
-- how a KEM-derived shared secret can feed AES-256-GCM encryption
-- how cryptographic metadata can be exposed without changing backend behavior
-- how developer tooling can make PQC behavior visible during integration
-
-The value is not only in the cryptographic primitives, but in showing how they fit into service-oriented application architecture.
-
 ## Author / Credits
 
 Built as a technical prototype for exploring Post-Quantum Cryptography in API gateway architectures.
+Contact the author here: riddima15benjamin@gmail.com
 
 Core cryptographic concepts:
 
