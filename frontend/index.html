@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quantum-Safe API Gateway</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="app-shell">
+        <header class="app-header">
+            <div>
+                <h1>Quantum-Safe API Gateway</h1>
+                <p>Developer console for secure proxy requests</p>
+            </div>
+            <div class="header-meta">
+                <div class="top-meta" id="gateway-status">
+                    <span>env: local</span>
+                    <span>gateway: :8000</span>
+                </div>
+                <div class="security-layer">
+                    <span>Security Layer</span>
+                    <code>ML-KEM-512 (CRYSTALS-Kyber) · AES-256-GCM · PQC Key Exchange</code>
+                </div>
+            </div>
+        </header>
+
+        <main class="workspace">
+            <section class="panel input-panel">
+                <div class="panel-header">
+                    <span class="eyebrow">Request</span>
+                    <h2>JSON Payload</h2>
+                </div>
+
+                <textarea id="payload-input" spellcheck="false">{
+  "user": "alice",
+  "action": "transfer_funds",
+  "amount": 1000
+}</textarea>
+
+                <div class="controls">
+                    <button id="send-btn" type="button">Execute Request</button>
+                    <span id="loading-state" class="request-state">Status: Idle</span>
+                </div>
+
+                <div id="error-msg" class="error hidden"></div>
+
+                <section class="request-pipeline">
+                    <h3>Request Pipeline</h3>
+
+                    <div class="pipeline">
+                        <div class="pipeline-stages">
+                            <div class="stage" id="step-kem">
+                                <span>Key Exchange</span>
+                            </div>
+                            <div class="stage" id="step-aes">
+                                <span>AES Encryption</span>
+                            </div>
+                            <div class="stage" id="step-proxy">
+                                <span>Proxy</span>
+                            </div>
+                            <div class="stage" id="step-decrypt">
+                                <span>Response</span>
+                            </div>
+                        </div>
+                        <div class="pipeline-track">
+                            <div class="pipeline-fill" id="pipeline-fill"></div>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="history-section">
+                    <h3>Recent Requests</h3>
+                    <ol id="request-history" class="request-history">
+                        <li>No requests yet</li>
+                    </ol>
+                </section>
+            </section>
+
+            <section class="panel output-panel">
+                <div class="panel-header">
+                    <span class="eyebrow">Response</span>
+                    <h2>Gateway Output</h2>
+                </div>
+
+                <section class="output-section">
+                    <h3>Metadata</h3>
+                    <dl class="metadata-grid">
+                        <div>
+                            <dt>PQC Mode</dt>
+                            <dd id="out-mode">-</dd>
+                        </div>
+                        <div>
+                            <dt>KEM Algorithm</dt>
+                            <dd id="out-kem">-</dd>
+                        </div>
+                        <div>
+                            <dt>Request ID</dt>
+                            <dd id="out-req-id">-</dd>
+                        </div>
+                        <div>
+                            <dt>Status</dt>
+                            <dd id="out-status">-</dd>
+                        </div>
+                        <div>
+                            <dt>Payload Size</dt>
+                            <dd><span id="out-size">-</span> bytes</dd>
+                        </div>
+                        <div>
+                            <dt>Latency</dt>
+                            <dd><span id="out-latency">-</span> ms</dd>
+                        </div>
+                    </dl>
+                </section>
+
+                <section class="output-section response-section">
+                    <div class="section-heading">
+                        <h3>Response (JSON)</h3>
+                        <button id="copy-response-btn" class="secondary-btn" type="button">Copy</button>
+                    </div>
+                    <pre id="output-response" class="json-view">Awaiting request...</pre>
+                </section>
+
+                <section class="output-section logs-panel" id="logs-panel">
+                    <div class="logs-header">
+                        <h3>Live Gateway Logs</h3>
+                        <div class="log-badges">
+                            <span class="badge" id="latest-pqc-mode">-</span>
+                            <span class="badge" id="latest-kem">-</span>
+                        </div>
+                    </div>
+                    <pre id="logs-output" class="json-view logs-output">Waiting for gateway logs...</pre>
+                </section>
+            </section>
+        </main>
+    </div>
+    <script src="script.js"></script>
+</body>
+</html>
